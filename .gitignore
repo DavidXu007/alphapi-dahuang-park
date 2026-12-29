@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.mpy
+preview_out/
+*.apk
+*.zip
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*conflicted copy*
