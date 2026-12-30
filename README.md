@@ -6,6 +6,8 @@
 > 本仓库是**通用版（public）**源码：无调试菜单、无定制开机图/头像。
 > 许可：**PolyForm Noncommercial 1.0.0** —— 个人学习、实验、爱好项目等非商业用途可自由使用和修改；**禁止商业用途、售卖或盈利**，详见 [LICENSE](LICENSE)。
 
+> **直接下载安装包**：到 [Releases](https://github.com/DavidXu007/alphapi-dahuang-park/releases/latest) 下载 `alphapi-dahuang-park-firmware-v2.1.9.zip`（板端程序包 + 一键安装脚本）。
+
 ---
 
 ## 界面预览
