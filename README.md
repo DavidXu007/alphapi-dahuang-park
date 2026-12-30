@@ -70,6 +70,8 @@ alphapi-dahuang-park/
 │       ├── make_quest_data.py    #   生成 quest_data.py
 │       ├── make_feed_data.py     #   生成 feed_data.py
 │       ├── make_splash.py        #   重新生成通用版开机图 bin
+│       ├── install.py            #   USB 一键安装（mpremote，逐文件 CRC32 校验）
+│       ├── install_manifest.json #   安装清单：板上路径 ↔ 仓库内文件
 │       └── _syntax_all.py        #   四个游戏入口语法自检
 ├── docs/
 │   ├── 玩法设计.md               #   三游戏数值与喂大黄机制
@@ -112,8 +114,17 @@ python firmware/tools/make_splash.py          # 重新生成 firmware/assets/boo
 
 ## 装到板子
 
-板子需已刷好 MicroPython 1.19.1 且根目录有 `/HZK16` 字库（AlphaPi 官方固件自带）。
-用 [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html) 在仓库根目录执行（串口号按实际改）：
+板子需已刷好 MicroPython 1.19.1。**一键安装（推荐）**：`firmware/` 自带 `install.py` 与 `install_manifest.json`，会把源码、位图、开机图、中文字库 `/HZK16` 和 120 个单词发音（`assets/feed_voice/*.wav` 在板上改名为 `/w/NNN.dat`）一次装好，逐文件校验长度 + CRC32：
+
+```bash
+pip install mpremote pyserial
+cd firmware
+python install.py COM3            # 串口号按实际改（Linux 如 /dev/ttyACM0）；也可用 MP_PORT 环境变量
+python install.py COM3 --fresh    # 顺便清空三个游戏的存档
+python install.py --dry-run       # 只列清单，不连板子
+```
+
+也可以手动用 [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html) 安装（等价于 `install.py` 做的事，在仓库根目录执行，串口号按实际改）：
 
 ```bash
 # 1) 开机入口与公共库
@@ -132,12 +143,16 @@ mpremote connect COMx fs cp firmware/apps/feed/main.py :/apps/feed.py
 mpremote connect COMx fs cp firmware/build/cat2/cat_1.bin firmware/build/cat2/cat_2.bin firmware/build/cat2/cat_3.bin firmware/build/cat2/cat_4.bin firmware/build/cat2/cat_head.bin firmware/build/cat2/cat_head64.bin firmware/build/cat2/prop_fish.bin firmware/build/cat2/prop_bowl.bin firmware/build/cat2/prop_poop.bin :/
 mpremote connect COMx fs cp firmware/assets/boot_splash_public.bin :/boot_splash.bin
 
+# 4) 单词发音：wav 在板上就叫 .dat（/w/000.dat … /w/119.dat），无需转码
+mpremote connect COMx fs mkdir :/w
+# 逐个把 firmware/assets/feed_voice/NNN.wav 传到板上 /w/NNN.dat（一键安装脚本已自动处理）
+
 mpremote connect COMx reset
 ```
 
 说明：
 - `feed/main.py` 复制为 `/apps/feed.py` 即可运行（解释执行）；追求启动速度可自行用 `mpy-cross`（与板上 MicroPython 版本匹配，v6）编译成 `/apps/feed.mpy`。
-- 喂大黄单词发音在板子上读取 `/w/000.dat … /w/119.dat`，由 `assets/feed_voice/*.wav` 转成板端格式后上传（该上传辅助脚本未随仓库提供）。
+- 喂大黄单词发音在板子上读取 `/w/000.dat … /w/119.dat`：内容就是 `assets/feed_voice/*.wav`（24kHz / 8bit / 单声道 WAV），在板上改后缀名为 `.dat` 即可，无需转码。
 - 想改开机图：编辑 `make_splash.py` 里的绘制内容后运行即可重新生成 `boot_splash_public.bin`；也可以替换成自己的 160×128 RGB565 图。
 - 串口被 Thonny 等工具占用时会报 `failed to access COMx`，先关掉其它串口程序。
 
